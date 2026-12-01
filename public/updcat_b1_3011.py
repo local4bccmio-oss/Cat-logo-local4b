@@ -8,13 +8,16 @@ def slot():
     if S[1]>=12:S[0]+=1;S[1]=0
     r=(S[0],S[1]);S[1]+=1;return r
 u=int(max(d.get('u',0) for d in D))+1
-INFO={'1499':('Nike P-6000','blanco y azul oscuro','Nike'),'1918':('Nike SB Dunk','gris, crema y verde oliva','Nike'),'541':('Nike Blazer Low','blanco y negro','Nike'),'4231':('Adidas Adizero','negro y blanco','Adidas'),'4176':('Adidas Superstar','blanco','Adidas'),'3067':('Adidas Superstar','blanco y negro','Adidas'),'2624':('New Balance 530','gris claro y plateado','New Balance'),'4998':('Nike Vomero 5','plateado y blanco','Nike'),'5002':('Nike P-6000','gris y plateado','Nike'),'4905':('Nike SB Dunk','vino y blanco','Nike')}
+INFO={'2124':('Nike P-6000','plateado y blanco','Nike'),'5008':('Adidas F50 guayo','blanco y azul','Adidas'),'5009':('Adidas F50 guayo','rojo, azul y blanco','Adidas'),'305':('Adidas Samba','blanco','Adidas'),'2925':('Adidas Samba','crema y negro','Adidas'),'120':('Adidas Samba plataforma','blanco y negro','Adidas'),'5018':('Golden Goose Super-Star','blanco y negro','Golden Goose'),'5020':('Hoka Bondi 8','gris y amarillo','Hoka'),'5021':('Hoka Bondi 8','azul y rosado','Hoka'),'885':('Alexander McQueen','blanco','Alexander McQueen'),'886':('Alexander McQueen','blanco','Alexander McQueen'),'887':('Alexander McQueen','negro','Alexander McQueen'),'4804':('Under Armour bota','café','Under Armour'),'5024':('Vans Knu Skool','gris y crema','Vans')}
+FIXR={'1847':('Nike SB Dunk Low','negro y blanco'),'4139':('Adidas Advantage','blanco'),'1609':('Adidas','blanco y beige'),'4518':('Air Jordan 3','azul jean y blanco'),'3989':('Puma','blanco'),'4803':('Under Armour bota','negro y gris camuflado')}
 rows=json.load(open('/tmp/w/rows_b1_3011.json'))
 OA='/mnt/user-data/uploads/n30c';os.makedirs(OA,exist_ok=True);new=[];caps=[]
 for k,r in enumerate(rows,1):
-    ref=r['ref'];g=r['g'];code='1'+ref;L=r['p'];cb=r['cb'];par=L+(20 if L<=65 else 15);f='%s-%s.jpg'%(code,g);src='/tmp/w/%s/%s'%(r['src'],r['f'])
+    ref=r['ref'];g=r['g'];code='1'+ref;L=r['p'];cb=r['cb'];par=L+(20 if L<=65 else 15);f='%s-%s.jpg'%(code,g);src='/tmp/b1n4/'+r['f']
     if f in byf:
-        d=byf[f];n,c,t=d['n'],d['c'],d['t'];d['d']=r['day']+'/11';d.pop('a',None);d.pop('h',None);d['x']=1
+        d=byf[f];d['d']=r['day']+'/11';d.pop('a',None);d.pop('h',None);d['x']=1
+        if ref in FIXR:d['n'],d['c']=FIXR[ref]
+        n,c,t=d['n'],d['c'],d['t']
     else:
         n,c,m=INFO[ref];z={'D':[36,37,38,39],'N':list(range(28,36))}.get(g,[40,41,42,43,44]);t=tstr(z);sn,si=slot()
         d=dict(f=f,b='B1',n=n,r=[code],t=t,c=c,z=z,g=g,m=m,s=sn,i=si,u=u,d=r['day']+'/11',x=1)
