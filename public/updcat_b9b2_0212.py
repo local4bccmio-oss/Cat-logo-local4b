@@ -1,0 +1,58 @@
+import re,json,os,datetime as dt
+src=open('updcat_b9b2_2511.py').read()
+exec(src.split("os.chdir")[0])
+os.chdir('/home/claude/cat-logo-local4b/public')
+h=open('index.html',encoding='utf-8').read();mm=re.search(r'const D=(\[.*?\]);\n',h,re.S);D=json.loads(mm[1]);byf={d['f']:d for d in D}
+OUT='/mnt/user-data/uploads/n02d';os.makedirs(OUT,exist_ok=True)
+smax=max(d['s'] for d in D);S=[smax,sum(1 for d in D if d['s']==smax)]
+def slot():
+    if S[1]>=12:S[0]+=1;S[1]=0
+    r=(S[0],S[1]);S[1]+=1;return r
+u=int(max(d.get('u',0) for d in D))+1
+def price(L):return L+10 if L-10<=65 else L+5
+def ts(z):
+    if len(z)==1:return '%dEUR'%z[0]
+    if z==list(range(z[0],z[-1]+1)):return '%dEUR al %dEUR'%(z[0],z[-1])
+    return ' '.join('%dEUR'%x for x in z)
+INFO={('B9','909'):('Adidas Samba sandalia','blanco y negro'),('B9','1004'):('Nike','negro y blanco'),('B9','1162'):('Nike Tabla','blanco y rojo'),('B9','1159'):('Nike Tabla','blanco'),('B9','1160'):('Nike Tabla','blanco y negro'),('B9','1161'):('Nike Tabla','negro y blanco'),('B9','868'):('Le Coq','negro'),('B9','1164'):('Le Coq','negro y naranja'),('B9','1163'):('Le Coq','negro y blanco'),('B9','1165'):('Nike Zoom','azul oscuro'),('B2','1239'):('Hugo Boss','negro y gris'),('B2','743'):('Adidas','blanco y verde menta'),('B2','851'):('Vans','negro y gris'),('B2','1198'):('Le Coq','negro'),('B2','989'):('Nike','blanco y crema')}
+SZ={}
+REP={}
+RW=json.load(open('/tmp/w/rows_b2b9_0212.json'))
+R=[dict(bod=x['bod'],c=x['cod'],g=x['g'],L=x['p'],dir=x['dir'],f=x['f'],day=2,fn=x['fn']) for x in RW]
+R.sort(key=lambda r:(r['bod']!='B9',));new=[];caps=[];nrep=0
+for r in R:
+    bod=r['bod'];pre='2' if bod=='B2' else '9';mark='M2' if bod=='B2' else 'A9';c=r['c'];g=r['g'];fn=r['fn'];P=price(r['L'])
+    src_='%s/%s'%(r['dir'],r['f'])
+    if fn in byf:
+        d=byf[fn]
+        nrep+=1
+        d['d']='%02d/12'%r['day'];d.pop('a',None);d.pop('h',None);n,col,t=d['n'],d['c'],d['t']
+    else:
+        n,col=INFO[(bod,c)];z=SZ.get((bod,c)) or ([36,37,38,39] if g=='D' else [40,41,42,43,44]);t=ts(z)
+        sn,si=slot();m=n.split()[0]
+        d=dict(f=fn,b=bod,n=n,r=[pre+c],t=t,c=col,z=z,g=g,m={'On':'On Cloud','Le':'Le Coq Sportif','Hugo':'Hugo Boss','Adidas':'Adidas'}.get(m,m),s=sn,i=si,u=u,d='%02d/12'%r['day'])
+        make(src_,'%s%s-%s/%s'%(mark,c,g,t.lower()),'p/'+fn,640,800);new.append(d);byf[fn]=d
+    k=len(caps)+1;make(src_,'%s%s-%s/%s'%(mark,c,g,t.lower()),OUT+'/%02d_%s'%(k,fn),1080,1350)
+    caps.append(dict(f=fn,fn='%02d_%s'%(k,fn),cap='*%s* Ref _%s%s_\n*$%d.000*\n*%s*\n~%s~'%(n,pre,c,P,t,col),bod=bod))
+for f_,dy in REP.items():
+    if f_ in byf:
+        d=byf[f_];cur=d.get('d') or '00/00'
+        if cur[3:5]<'11' or (cur[3:5]=='11' and int(cur[:2])<dy):d['d']='%02d/11'%dy
+        d.pop('a',None);d.pop('h',None)
+AG=dt.date(2026,11,29);na=0
+for d in D+new:
+    if d['b'] in('B9','B2') and d.get('d') and not d.get('a'):
+        q=dt.date(2026,int(d['d'][3:5]),int(d['d'][:2]))
+        if q<=AG:d['a']=1;na+=1
+D+=new
+TW,TH=420,525
+for sn in sorted({e['s'] for e in new}):
+    sh=Image.new('RGB',(4*TW,3*TH),'white')
+    for d in D:
+        if d['s']==sn:
+            im=Image.open('p/'+d['f']).convert('RGB');im.thumbnail((TW,TH),Image.LANCZOS);i=d['i'];sh.paste(im,((i%4)*TW+(TW-im.width)//2,(i//4)*TH+(TH-im.height)//2))
+    sh.save('s/%03d.jpg'%sn,quality=66,optimize=True)
+h=h[:mm.start(1)]+json.dumps(D,ensure_ascii=False,separators=(',',':'))+h[mm.end(1):];open('index.html','w',encoding='utf-8').write(h)
+json.dump(caps,open('/tmp/w/caps_02d.json','w'),ensure_ascii=False)
+print('nuevas',len(new),'reposts fecha',nrep,'agotado',na,len(caps))
+for c in caps:print(c['fn'],'|',c['cap'].replace('\n',' / '))
