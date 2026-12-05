@@ -116,7 +116,7 @@ const nom=d=>d.n||("Ref "+(d.r[0]||code(d)));
 const tl=d=>d.z.join(" · ");
 const find=f=>D.find(d=>d.f===f);
 function chips(el,items,key,label){el.innerHTML="";const s=document.createElement("span");s.className="lbl";s.textContent=label;el.appendChild(s);items.forEach(([v,l,c])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.setAttribute("aria-pressed",String(st[key]===v));b.innerHTML=l+(c!=null?"<small>"+c+"</small>":"");b.onclick=()=>{st.ph=null;const pb=document.getElementById("pb");if(pb)pb.style.display="none";const nv=(key==="z"&&st.z===v)?0:v;if(nv){const RS={b:["m","z"],m:["b","z"],g:["z"],z:["b","m","g"]}[key];RS.forEach(k=>{st[k]=k==="z"?0:""})}st[key]=nv;st.n=48;render()};el.appendChild(b)})}
-function match(d){
+const NV=D.filter(d=>!d.h).length;function match(d){if(d.h)return false;
  if(st.ph)return st.ph.includes(d.f);
  if(st.b&&d.b!==st.b)return false;
  if(st.m&&d.m!==st.m)return false;
@@ -136,8 +136,8 @@ function card(d){
  return e}
 function render(){
  const all=D.filter(match);if(st.ph)all.sort((a,b)=>st.ph.indexOf(a.f)-st.ph.indexOf(b.f));
- const cb={},cm={};D.forEach(d=>{cb[d.b]=(cb[d.b]||0)+1;cm[d.m]=(cm[d.m]||0)+1});
- chips($("#fb"),[["","Todos",D.length],...Object.keys(BN).filter(k=>cb[k]).map(k=>[k,BN[k],cb[k]])],"b","Stand");
+ const cb={},cm={};D.forEach(d=>{if(d.h)return;cb[d.b]=(cb[d.b]||0)+1;cm[d.m]=(cm[d.m]||0)+1});
+ chips($("#fb"),[["","Todos",NV],...Object.keys(BN).filter(k=>cb[k]).map(k=>[k,BN[k],cb[k]])],"b","Stand");
  const ms=Object.keys(cm).sort((a,b)=>(a==="Otras")-(b==="Otras")||cm[b]-cm[a]);
  chips($("#fm"),[["","Todas"],...ms.map(k=>[k,k,cm[k]])],"m","Marca");
  chips($("#fg"),[["","Todos"],["D","Dama"],["H","Hombre"],["N","Niño"]],"g","Para");
@@ -145,7 +145,7 @@ function render(){
  chips($("#fz"),zs.map(z=>[z,String(z)]),"z","Talla");
  const g=$("#grid");g.innerHTML="";
  all.slice(0,st.n).forEach(d=>g.appendChild(card(d)));
- $("#cnt").textContent=all.length+" de "+D.length+" modelos";
+ $("#cnt").textContent=all.length+" de "+NV+" modelos";
  $("#more").hidden=all.length<=st.n;$("#empty").hidden=all.length>0;
  $("#more").textContent="Ver más ("+(all.length-st.n)+" restantes)"}
 const pares=m=>Object.values(m).reduce((a,b)=>a+b,0);
@@ -245,7 +245,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#layer").innerHTM
 $("#q").oninput=e=>{st.ph=null;$("#pb").style.display="none";$("#pfl").style.display="none";st.q=e.target.value.trim().toLowerCase();st.n=48;render()};
 $("#more").onclick=()=>{st.n+=48;render()};
 $("#open").onclick=sheet;
-$("#tot").textContent=D.length;dock();render();
+$("#tot").textContent=NV;dock();render();
 
 (function(){const pb=$("#pb"),ps=$("#pbs");
  const say=t=>{pb.style.display="flex";ps.textContent=t};
